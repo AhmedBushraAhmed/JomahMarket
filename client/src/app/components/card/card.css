@@ -1,0 +1,9 @@
+:host { display: block; height: 100%; }
+.shelf-card { height: 100%; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 8px; padding: 1.1rem; }
+.shelf-card.low { border-top-color: var(--chili); }
+.tile { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 8px; background: #e3f1ee; color: var(--teal); font-size: 1.25rem; }
+.low .tile { background: #fbe9e9; color: var(--chili); }
+.stock { font-size: .8rem; color: var(--muted); }
+.low .stock { color: var(--chili); font-weight: 700; }
+.price-tag { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.6rem; font-weight: 800; }
+.price-tag small { font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 500; color: var(--muted); }

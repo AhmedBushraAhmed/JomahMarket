@@ -1,0 +1,124 @@
+<div class="container pt-4">
+  @if (placed(); as o) {
+    <!-- Order confirmation -->
+    <div class="bg-white border rounded-3 p-4 p-md-5 mx-auto" style="max-width: 720px">
+      <div class="text-center mb-4">
+        <i class="bi bi-check-circle-fill display-4 text-success"></i>
+        <h1 class="h3 mt-2">Thank you for your order</h1>
+        <p class="text-body-secondary mb-0">Order <strong>{{ o.orderNumber }}</strong> was placed on {{ o.createdAt | date: 'mediumDate' }}. Pay in cash when it arrives.</p>
+      </div>
+      <ul class="list-unstyled mb-3">
+        @for (i of o.items; track i.product) {
+          <li class="d-flex align-items-center gap-3 py-2 border-top">
+            <img class="cart-thumb sm" [src]="i.image" [alt]="i.name" (error)="fallback($event)">
+            <span class="flex-grow-1">{{ i.name }} <span class="text-body-secondary">× {{ i.quantity }}</span></span>
+            <span class="fw-semibold">{{ i.price * i.quantity | currency }}</span>
+          </li>
+        }
+      </ul>
+      <dl class="summary border-top pt-3">
+        <div><dt>Subtotal</dt><dd>{{ o.subtotal | currency }}</dd></div>
+        <div><dt>Shipping</dt><dd>{{ o.shipping === 0 ? 'Free' : (o.shipping | currency) }}</dd></div>
+        <div><dt>Tax</dt><dd>{{ o.tax | currency }}</dd></div>
+        <div class="total"><dt>Total</dt><dd>{{ o.total | currency }}</dd></div>
+      </dl>
+      <p class="small mb-4"><strong>Shipping to:</strong> {{ o.shippingAddress.fullName }}, {{ o.shippingAddress.street }}, {{ o.shippingAddress.city }}, {{ o.shippingAddress.state }} {{ o.shippingAddress.postalCode }}, {{ o.shippingAddress.country }}</p>
+      <div class="text-center"><a class="btn btn-primary" routerLink="/products">Continue shopping</a></div>
+    </div>
+  } @else if (cart.items().length === 0) {
+    <div class="text-center bg-white border rounded-3 p-5">
+      <h1 class="h4">Nothing to check out</h1>
+      <p class="text-body-secondary">Your cart is empty.</p>
+      <a class="btn btn-primary" routerLink="/products">Browse products</a>
+    </div>
+  } @else {
+    <h1 class="h3 mb-3">JomahMarket checkout</h1>
+    @for (note of cart.changes(); track note) { <div class="alert alert-warning py-2">{{ note }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+    <div class="row g-4">
+      <section class="col-lg-7">
+        <form class="bg-white border rounded-3 p-4" [formGroup]="form" (submit)="$event.preventDefault(); placeOrder()" novalidate>
+          <h2 class="h5 mb-3">Shipping address</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="fullName" class="form-label">Full name</label>
+              <input id="fullName" class="form-control" formControlName="fullName" autocomplete="name" [class.is-invalid]="bad('fullName')">
+              <div class="invalid-feedback">Enter the recipient's name.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Phone</label>
+              <input id="phone" type="tel" class="form-control" formControlName="phone" autocomplete="tel" placeholder="+20 100 000 0000" [class.is-invalid]="bad('phone')">
+              <div class="invalid-feedback">Enter a valid phone number.</div>
+            </div>
+            <div class="col-12">
+              <label for="street" class="form-label">Street address</label>
+              <input id="street" class="form-control" formControlName="street" autocomplete="street-address" [class.is-invalid]="bad('street')">
+              <div class="invalid-feedback">Enter the street address.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="city" class="form-label">City</label>
+              <input id="city" class="form-control" formControlName="city" autocomplete="address-level2" [class.is-invalid]="bad('city')">
+              <div class="invalid-feedback">Enter the city.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="state" class="form-label">State / Governorate</label>
+              <input id="state" class="form-control" formControlName="state" autocomplete="address-level1" [class.is-invalid]="bad('state')">
+              <div class="invalid-feedback">Enter the state or governorate.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="postalCode" class="form-label">Postal code</label>
+              <input id="postalCode" class="form-control" formControlName="postalCode" autocomplete="postal-code" [class.is-invalid]="bad('postalCode')">
+              <div class="invalid-feedback">Enter the postal code.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="country" class="form-label">Country</label>
+              <input id="country" class="form-control" formControlName="country" autocomplete="country-name" [class.is-invalid]="bad('country')">
+              <div class="invalid-feedback">Enter the country.</div>
+            </div>
+            <div class="col-12">
+              <label for="notes" class="form-label">Delivery notes <span class="text-body-secondary">(optional)</span></label>
+              <textarea id="notes" rows="2" class="form-control" formControlName="notes" [class.is-invalid]="bad('notes')"></textarea>
+              <div class="invalid-feedback">Keep notes under 500 characters.</div>
+            </div>
+          </div>
+
+          <h2 class="h5 mt-4 mb-2">Payment</h2>
+          <div class="border rounded-3 p-3 d-flex align-items-center gap-3 bg-body-tertiary">
+            <i class="bi bi-cash-coin fs-4 text-success"></i>
+            <div><div class="fw-semibold">Cash on delivery</div><div class="small text-body-secondary">Pay when your order arrives.</div></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" [disabled]="placing()">
+            @if (placing()) { <span class="spinner-border spinner-border-sm me-2"></span>Placing order… }
+            @else { Place order · {{ cart.total() | currency }} }
+          </button>
+        </form>
+      </section>
+
+      <aside class="col-lg-5">
+        <div class="bg-white border rounded-3 p-3 position-sticky" style="top: 5.5rem">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Order summary</h2>
+            <a routerLink="/cart" class="small">Edit cart</a>
+          </div>
+          <ul class="list-unstyled mb-3">
+            @for (i of cart.items(); track i.productId) {
+              <li class="d-flex align-items-center gap-3 py-2 border-top">
+                <img class="cart-thumb sm" [src]="i.image" [alt]="i.name" (error)="fallback($event)">
+                <span class="flex-grow-1 small clamp-2">{{ i.name }} <span class="text-body-secondary">× {{ i.quantity }}</span></span>
+                <span class="fw-semibold small">{{ i.price * i.quantity | currency }}</span>
+              </li>
+            }
+          </ul>
+          <dl class="summary mb-0 border-top pt-3">
+            <div><dt>Subtotal</dt><dd>{{ cart.subtotal() | currency }}</dd></div>
+            <div><dt>Shipping</dt><dd>{{ cart.shipping() === 0 ? 'Free' : (cart.shipping() | currency) }}</dd></div>
+            <div><dt>Estimated tax ({{ taxPercent }}%)</dt><dd>{{ cart.tax() | currency }}</dd></div>
+            <div class="total"><dt>Total</dt><dd>{{ cart.total() | currency }}</dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

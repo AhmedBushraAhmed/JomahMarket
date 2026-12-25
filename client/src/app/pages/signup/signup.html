@@ -1,0 +1,31 @@
+<div class="container py-5" style="max-width: 440px">
+  <div class="bg-white border rounded-3 p-4">
+    <h1 class="h4 mb-3">Create your account</h1>
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+    <form [formGroup]="form" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div class="mb-3">
+        <label for="name" class="form-label">Full name</label>
+        <input id="name" class="form-control" formControlName="name" autocomplete="name" [class.is-invalid]="show('name')">
+        <div class="invalid-feedback">Enter your name.</div>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" [class.is-invalid]="show('email')">
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password" [class.is-invalid]="show('password')">
+        <div class="invalid-feedback">Use at least 6 characters.</div>
+      </div>
+      <div class="mb-3">
+        <label for="confirm" class="form-label">Confirm password</label>
+        <input id="confirm" type="password" class="form-control" formControlName="confirm" autocomplete="new-password"
+               [class.is-invalid]="show('confirm') || (form.errors?.['mismatch'] && form.controls.confirm.touched)">
+        <div class="invalid-feedback">Passwords must match.</div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="loading()">Create account</button>
+    </form>
+    <p class="small text-body-secondary mt-3 mb-0">Already registered? <a routerLink="/login">Log in</a></p>
+  </div>
+</div>

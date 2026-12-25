@@ -1,0 +1,77 @@
+<div class="container pt-4">
+  <h1 class="h3 mb-3">Your JomahMarket cart</h1>
+
+  @for (note of cart.changes(); track note) {
+    <div class="alert alert-warning py-2">{{ note }}</div>
+  }
+
+  @if (cart.items().length === 0) {
+    <div class="text-center bg-white border rounded-3 p-5">
+      <i class="bi bi-cart-x display-4 text-body-secondary"></i>
+      <h2 class="h5 mt-3">Your cart is empty</h2>
+      <p class="text-body-secondary">Find something you like and add it to your cart.</p>
+      <a class="btn btn-primary" routerLink="/products">Browse products</a>
+    </div>
+  } @else {
+    <div class="row g-4">
+      <section class="col-lg-8">
+        <div class="bg-white border rounded-3">
+          @for (item of cart.items(); track item.productId) {
+            <div class="cart-row d-flex flex-wrap align-items-center gap-3 p-3" [class.border-top]="!$first">
+              <img class="cart-thumb" [src]="item.image" [alt]="item.name" (error)="fallback($event)">
+
+              <div class="flex-grow-1" style="min-width: 160px">
+                <div class="category-tag">{{ item.category }}</div>
+                <div class="fw-semibold clamp-2">{{ item.name }}</div>
+                <div class="small text-body-secondary">{{ item.price | currency }} each</div>
+              </div>
+
+              <div class="input-group input-group-sm qty" role="group" [attr.aria-label]="'Quantity for ' + item.name">
+                <button class="btn btn-outline-secondary" type="button" aria-label="Decrease quantity"
+                        [disabled]="item.quantity <= 1" (click)="step(item, -1)"><i class="bi bi-dash-lg"></i></button>
+                <span class="input-group-text bg-white fw-semibold justify-content-center">{{ item.quantity }}</span>
+                <button class="btn btn-outline-secondary" type="button" aria-label="Increase quantity"
+                        [disabled]="item.quantity >= item.stock" (click)="step(item, 1)"><i class="bi bi-plus-lg"></i></button>
+              </div>
+
+              <div class="text-end line-total">
+                <div class="fw-bold">{{ item.price * item.quantity | currency }}</div>
+                @if (item.quantity >= item.stock) { <small class="text-warning-emphasis">Max available</small> }
+              </div>
+
+              <button class="btn btn-sm btn-outline-danger" type="button" [attr.aria-label]="'Remove ' + item.name"
+                      (click)="cart.removeFromCart(item.productId)"><i class="bi bi-trash"></i></button>
+            </div>
+          }
+        </div>
+        <button type="button" class="btn btn-link text-danger px-0 mt-2" (click)="cart.clearCart()">Clear cart</button>
+      </section>
+
+      <aside class="col-lg-4">
+        <div class="bg-white border rounded-3 p-3 position-sticky" style="top: 5.5rem">
+          <h2 class="h5 mb-3">Order summary</h2>
+          <dl class="summary mb-0">
+            <div><dt>Subtotal ({{ cart.totalItems() }} {{ cart.totalItems() === 1 ? 'item' : 'items' }})</dt><dd>{{ cart.subtotal() | currency }}</dd></div>
+            <div><dt>Shipping</dt><dd>{{ cart.shipping() === 0 ? 'Free' : (cart.shipping() | currency) }}</dd></div>
+            <div><dt>Estimated tax ({{ taxPercent }}%)</dt><dd>{{ cart.tax() | currency }}</dd></div>
+            <div class="total"><dt>Total</dt><dd>{{ cart.total() | currency }}</dd></div>
+          </dl>
+
+          @if (cart.amountToFreeShipping() > 0) {
+            <p class="small text-body-secondary mt-3 mb-0">
+              Add {{ cart.amountToFreeShipping() | currency }} more to get free shipping.
+            </p>
+          } @else {
+            <p class="small text-success mt-3 mb-0"><i class="bi bi-check-circle-fill me-1"></i>You get free shipping.</p>
+          }
+
+          <a class="btn btn-primary w-100 mt-3" routerLink="/checkout">Proceed to checkout</a>
+          @if (!auth.isLoggedIn()) {
+            <p class="small text-body-secondary mt-2 mb-0">You'll be asked to log in or sign up before you place your order.</p>
+          }
+          <a class="btn btn-link w-100 mt-1" routerLink="/products">Continue shopping</a>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

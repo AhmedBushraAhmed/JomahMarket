@@ -1,0 +1,9 @@
+<article class="shelf-card" [class.low]="product().stock <= 5">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <span class="tile"><i class="bi" [class]="icon()"></i></span>
+    <span class="stock">{{ product().stock <= 5 ? 'Only ' + product().stock + ' left' : product().stock + ' in stock' }}</span>
+  </div>
+  <h5 class="mb-0">{{ product().name }}</h5>
+  <div class="small text-secondary mb-3">{{ product().category }}</div>
+  <div class="price-tag">{{ product().price }} <small>EGP</small></div>
+</article>

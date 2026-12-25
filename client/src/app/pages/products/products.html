@@ -1,0 +1,65 @@
+<div class="container pt-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">
+        @if (term()) { Results for “{{ term() }}” } @else { All products }
+      </h1>
+      <p class="text-body-secondary mb-0">
+        @if (!loading()) { {{ items().length }} {{ items().length === 1 ? 'result' : 'results' }} }
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="sort" class="fw-semibold small mb-0">Sort by</label>
+      <select id="sort" class="form-select form-select-sm w-auto" [formControl]="filters.controls.sort" (change)="apply()">
+        <option value="featured">Featured</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="bg-white border rounded-3 p-3">
+        <h2 class="h6 mb-3">Filters</h2>
+
+        <label for="cat" class="form-label small fw-semibold">Category</label>
+        <select id="cat" class="form-select mb-3" [formControl]="filters.controls.category" (change)="apply()">
+          @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+
+        <span class="form-label small fw-semibold d-block">Price range</span>
+        <div class="input-group mb-3">
+          <input type="number" min="0" class="form-control" placeholder="Min" aria-label="Minimum price" [formControl]="filters.controls.minPrice">
+          <input type="number" min="0" class="form-control" placeholder="Max" aria-label="Maximum price" [formControl]="filters.controls.maxPrice">
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-primary" (click)="apply()">Apply price</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="clearAll()">Clear all filters</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-lg-9">
+      @if (error()) {
+        <div class="alert alert-danger">{{ error() }}</div>
+      } @else if (loading()) {
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+      } @else if (!items().length) {
+        <div class="text-center bg-white border rounded-3 p-5">
+          <h2 class="h5">No products match your search</h2>
+          <p class="text-body-secondary">Try a different word, widen the price range or pick another category.</p>
+          <button type="button" class="btn btn-primary" (click)="clearAll()">Show all products</button>
+        </div>
+      } @else {
+        <div class="row g-3">
+          @for (p of items(); track p._id) {
+            <div class="col-12 col-sm-6 col-xl-4"><app-product-card [product]="p"></app-product-card></div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

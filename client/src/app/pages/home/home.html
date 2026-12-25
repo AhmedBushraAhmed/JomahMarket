@@ -1,0 +1,53 @@
+<div class="container pt-4">
+  <section class="hero p-4 p-md-5">
+    <h1 class="display-5 col-lg-8">Start Shoping Now</h1>
+    <!-- <p class="fs-5 col-lg-7"></p> -->
+    <a class="btn btn-primary btn-lg" routerLink="/products">Browse all products</a>
+  </section>
+
+  <section class="mt-5">
+    <h2 class="h4 mb-3">Shop by department</h2>
+    <div class="row g-3">
+      @for (d of departments; track d.name) {
+        <div class="col-6 col-md-4 col-lg">
+          <a class="dept" routerLink="/products" [queryParams]="{ category: d.name }">
+            <i class="bi" [class]="d.icon"></i>{{ d.name }}
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="alert alert-warning mt-4">Could not reach the API. Start the backend with <code>npm run dev</code> in <code>/backend</code>.</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+  } @else {
+    @if (topRated().length) {
+      <section class="mt-5">
+        <h2 class="h4 mb-3">Top rated</h2>
+        <div class="row g-3">
+          @for (p of topRated(); track p._id) {
+            <div class="col-12 col-sm-6 col-lg-3"><app-product-card [product]="p"></app-product-card></div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (newest().length) {
+      <section class="mt-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <h2 class="h4 mb-0">Just added</h2>
+          <a routerLink="/products" class="fw-semibold">See all products</a>
+        </div>
+        <div class="row g-3">
+          @for (p of newest(); track p._id) {
+            <div class="col-12 col-sm-6 col-lg-3"><app-product-card [product]="p"></app-product-card></div>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

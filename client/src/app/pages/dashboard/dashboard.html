@@ -1,0 +1,182 @@
+<div class="container pt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">JomahMarket admin dashboard</h1>
+    <button type="button" class="btn btn-primary" (click)="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add product</button>
+  </div>
+
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  @if (stats(); as s) {
+    <div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+      <div class="col"><div class="kpi"><div class="text-body-secondary small">Total products</div><div class="value">{{ s.totalProducts }}</div></div></div>
+      <div class="col"><div class="kpi"><div class="text-body-secondary small">Total categories</div><div class="value">{{ s.totalCategories }}</div></div></div>
+      <div class="col"><div class="kpi" [class.warn]="s.lowStock > 0"><div class="text-body-secondary small">Low stock items (under {{ lowStock }})</div><div class="value">{{ s.lowStock }}</div></div></div>
+      <div class="col"><div class="kpi"><div class="text-body-secondary small">Total users</div><div class="value">{{ s.totalUsers }}</div></div></div>
+      <div class="col"><div class="kpi"><div class="text-body-secondary small">Total orders</div><div class="value">{{ s.totalOrders }}</div></div></div>
+    </div>
+  }
+
+  <div class="bg-white border rounded-3">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Image</th><th scope="col">Name</th><th scope="col">Category</th>
+            <th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Stock</th>
+            <th scope="col" class="text-end">Rating</th><th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+          } @else {
+            @for (p of products(); track p._id) {
+              <tr>
+                <td><img class="thumb" [src]="p.image" [alt]="p.name" (error)="fallback($event)"></td>
+                <td class="fw-semibold">{{ p.name }}</td>
+                <td>{{ p.category }}</td>
+                <td class="text-end">{{ p.price | currency }}</td>
+                <td class="text-end">
+                  {{ p.stock }}
+                  @if (p.stock < lowStock) { <span class="badge text-bg-warning ms-1">Low</span> }
+                </td>
+                <td class="text-end">{{ p.rating | number: '1.1-1' }}</td>
+                <td class="text-end text-nowrap">
+                  <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(p)" [attr.aria-label]="'Edit ' + p.name"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="askDelete(p)" [attr.aria-label]="'Delete ' + p.name"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="text-center text-body-secondary py-4">No products yet. Add your first product.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-5">
+  <h2 class="h4 mb-3">Orders</h2>
+  <div class="bg-white border rounded-3">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Ship to</th><th scope="col">Items</th>
+            <th scope="col" class="text-end">Total</th><th scope="col">Placed</th><th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of orders(); track o._id) {
+            <tr>
+              <td class="fw-semibold text-nowrap">{{ o.orderNumber }}</td>
+              <td>{{ customer(o) }}</td>
+              <td class="small">{{ o.shippingAddress.city }}, {{ o.shippingAddress.country }}<br><span class="text-body-secondary">{{ o.shippingAddress.phone }}</span></td>
+              <td class="small">
+                @for (i of o.items; track i.product) { <div>{{ i.quantity }} × {{ i.name }}</div> }
+              </td>
+              <td class="text-end fw-semibold">{{ o.total | currency }}</td>
+              <td class="small text-nowrap">{{ o.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                <select class="form-select form-select-sm" style="min-width: 8.5rem" [value]="o.status" [disabled]="o.status === 'cancelled'"
+                        [attr.aria-label]="'Status for order ' + o.orderNumber" (change)="onStatus(o, $event)">
+                  @for (st of statuses; track st) { <option [value]="st" [selected]="st === o.status">{{ st }}</option> }
+                </select>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="text-center text-body-secondary py-4">No orders yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit modal -->
+@if (modalOpen()) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" (click)="closeModal()">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
+      <form class="modal-content" [formGroup]="form" (submit)="$event.preventDefault(); save()" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5">{{ editing() ? 'Edit product' : 'Add product' }}</h2>
+          <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          @if (formError()) { <div class="alert alert-danger">{{ formError() }}</div> }
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label for="f-name" class="form-label">Name</label>
+              <input id="f-name" class="form-control" formControlName="name" [class.is-invalid]="invalid('name')">
+              <div class="invalid-feedback">Enter a product name.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="f-cat" class="form-label">Category</label>
+              <select id="f-cat" class="form-select" formControlName="category">
+                @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </div>
+            <div class="col-12">
+              <label for="f-desc" class="form-label">Description</label>
+              <textarea id="f-desc" rows="3" class="form-control" formControlName="description" [class.is-invalid]="invalid('description')"></textarea>
+              <div class="invalid-feedback">Enter a description.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="f-price" class="form-label">Price ($)</label>
+              <input id="f-price" type="number" step="0.01" min="0" class="form-control" formControlName="price" [class.is-invalid]="invalid('price')">
+              <div class="invalid-feedback">Price must be 0 or more.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="f-stock" class="form-label">Stock quantity</label>
+              <input id="f-stock" type="number" step="1" min="0" class="form-control" formControlName="stock" [class.is-invalid]="invalid('stock')">
+              <div class="invalid-feedback">Stock must be 0 or more.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="f-rating" class="form-label">Rating (0–5)</label>
+              <input id="f-rating" type="number" step="0.1" min="0" max="5" class="form-control" formControlName="rating" [class.is-invalid]="invalid('rating')">
+              <div class="invalid-feedback">Rating must be between 0 and 5.</div>
+            </div>
+            <div class="col-12">
+              <label for="f-img" class="form-label">Image URL</label>
+              <input id="f-img" class="form-control" placeholder="https://images.unsplash.com/..." formControlName="image" [class.is-invalid]="invalid('image')">
+              <div class="invalid-feedback">Enter a full image URL starting with http:// or https://.</div>
+              @if (imageUrl()) {
+                @for (u of [imageUrl()]; track u) {
+                  <img class="mt-3 rounded border" style="max-height: 160px; max-width: 100%; object-fit: cover" [src]="u" alt="Image preview" (error)="fallback($event)">
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            {{ editing() ? 'Save changes' : 'Add product' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Delete confirmation -->
+@if (toDelete(); as d) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal d-block" tabindex="-1" role="alertdialog" aria-modal="true" (click)="cancelDelete()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5">Delete product?</h2></div>
+        <div class="modal-body">
+          <strong>{{ d.name }}</strong> will be removed from the store. This can't be undone.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="cancelDelete()">Keep product</button>
+          <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">Delete product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

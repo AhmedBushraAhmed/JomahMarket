@@ -1,0 +1,22 @@
+<div class="container py-5" style="max-width: 440px">
+  <div class="bg-white border rounded-3 p-4">
+    <h1 class="h4 mb-3">Log in</h1>
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+    <form [formGroup]="form" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+               [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched">
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="current-password"
+               [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched">
+        <div class="invalid-feedback">Enter your password.</div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="loading()">Log in</button>
+    </form>
+    <p class="small text-body-secondary mt-3 mb-0">New here? <a routerLink="/signup">Create an account</a></p>
+  </div>
+</div>
